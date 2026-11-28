@@ -2633,7 +2633,7 @@ function rainbowTrail(x,y){var d=document.createElement('div');d.className='laye
 function arrowSVG(){return '<svg viewBox="-70 -14 84 28" width="84" height="28" style="display:block;overflow:visible"><path d="M-66 0 H-4" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M-66 0 l-8 -9 h10 l8 9 l-8 9 h-10Z" fill="#ff8fd0"/><path d="M-56 0 l-8 -9 h8 l8 9 l-8 9 h-8Z" fill="#4fb3ff"/><path d="M-4 -10 Q8 -10 10 0 Q8 10 -4 10Z" fill="#ff4f5e"/></svg>'}
 SCENES.p_archery=function(){
   sceneEl.style.background='linear-gradient(#9fdcff,#e2f6ff 62%,#9ad77f 62%,#7cc45f)';
-  tip('קַשְׁתוּת! בּוֹחֲרִים מִי יוֹרֶה, מוֹשְׁכִים אֲחוֹרָה, רוֹאִים לְאָן הַחֵץ יָעוּף, וּמְשַׁחְרְרִים. אֶפְשָׁר גַּם סְתָם לָגַעַת בַּמָּסָךְ.',700);
+  tip('קַשְׁתוּת! בּוֹחֲרִים מִי יוֹרֶה, וּמַזִּיזִים אֶת הָאֶצְבַּע לְאָן שֶׁרוֹצִים לִירוֹת — לְמַעְלָה זֶה לְמַעְלָה, וְרָחוֹק מֵהַקֶּשֶׁת זֶה חָזָק יוֹתֵר. רוֹאִים אֶת הַמַּסְלוּל, וּמְשַׁחְרְרִים.',700);
   layer('top:560px;height:65px;background:#6cb04f;pointer-events:none');
   ['☁️','☁️'].forEach(function(c,i){var d=thing(emo(c,80),300+i*330,150+i*20,{fixed:true});d.style.pointerEvents='none';d.style.opacity=.8});
   // מטרה
@@ -2651,8 +2651,8 @@ SCENES.p_archery=function(){
   picker(who,function(id){who=id;place();say(PNAMES[id]||'חָבֵר')},40);
   // מסלול
   var trail=layer('pointer-events:none;z-index:44');
-  var G=700;
-  function path(vx,vy){var pts=[];for(var t=0;t<2.2;t+=.045){var x=BX+vx*t,y=BY+vy*t+G*t*t/2;pts.push([x,y]);if(y>FY+5||x>TX-25)break}return pts}
+  var G=430;
+  function path(vx,vy){var pts=[];for(var t=0;t<4;t+=.05){var x=BX+vx*t,y=BY+vy*t+G*t*t/2;pts.push([x,y]);if(y>FY+5||x>TX-25)break}return pts}
   function showPath(vx,vy){trail.innerHTML='<svg viewBox="0 0 1000 625" width="1000" height="625">'+path(vx,vy).map(function(p,i){return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(6-i*.12>2?6-i*.12:2).toFixed(1)+'" fill="#fff" stroke="#ff4f9a" stroke-width="2" opacity="'+(1-i/60).toFixed(2)+'"/>'}).join('')+'</svg>'}
   function aim(vx,vy,pull){var a=Math.atan2(vy,vx)*180/Math.PI;bow.style.transform='rotate('+a+'deg)';var n=bow.querySelector('.nock'),s=bow.querySelector('.str');n.setAttribute('transform','translate('+(20-pull)+' 65)');s.setAttribute('d','M20 4 L'+(20-pull)+' 65 L20 126')}
   function rest(){bow.style.transform='';bow.querySelector('.nock').setAttribute('transform','translate(20 65)');bow.querySelector('.str').setAttribute('d','M20 4 L20 126');trail.innerHTML=''}
@@ -2664,7 +2664,7 @@ SCENES.p_archery=function(){
     (function step(){var t=(performance.now()-t0)/1000,x=BX+vx*t,y=BY+vy*t+G*t*t/2,ang=Math.atan2(vy+G*t,vx)*180/Math.PI;
       ar.style.left=(x-70)+'px';ar.style.top=(y-14)+'px';ar.style.transform='rotate('+ang+'deg)';
       if(x>=TX-22&&x<=TX+40){var dy=y-ty;if(Math.abs(dy)<=TR){hit(ar,dy,ang);return}}
-      if(y>FY+10||x>1040||t>4){miss(ar,x,ang);return}
+      if(y>FY+10||x>1040||y<-300||t>6){miss(ar,x,ang);return}
       requestAnimationFrame(step)})();
   }
   function done(){flying=false;bow.querySelector('.nock').style.opacity=1}
@@ -2685,8 +2685,11 @@ SCENES.p_archery=function(){
   // משיכה ושחרור
   var pad=layer('top:110px;z-index:50;touch-action:none;cursor:crosshair'),drag=null;
   pad.addEventListener('pointerdown',function(e){ac();if(flying)return;var p=toStage(e);drag={x:p.x,y:p.y,vx:0,vy:0,moved:false};try{pad.setPointerCapture(e.pointerId)}catch(_){}tone(300,.15,{type:'triangle',to:420,v:.06})});
-  pad.addEventListener('pointermove',function(e){if(!drag)return;var p=toStage(e),dx=p.x-drag.x,dy=p.y-drag.y,d=Math.hypot(dx,dy);if(d<12)return;drag.moved=true;
-    var pull=Math.min(d,170),k=pull/d;dx*=k;dy*=k;drag.vx=-dx*5.4;drag.vy=-dy*5.4;if(drag.vx<60)drag.vx=60;aim(drag.vx,drag.vy,pull/6);showPath(drag.vx,drag.vy)});
+  /* כיוון ישיר: האצבע למעלה = הקשת למעלה. המרחק מהקשת קובע את הכוח */
+  pad.addEventListener('pointermove',function(e){if(!drag)return;var p=toStage(e);if(Math.hypot(p.x-drag.x,p.y-drag.y)<12&&!drag.moved)return;drag.moved=true;
+    var dx=Math.max(30,p.x-BX),dy=p.y-BY,a=Math.atan2(dy,dx);a=Math.max(-1.35,Math.min(.45,a));
+    var d=Math.hypot(p.x-BX,p.y-BY),sp=Math.max(420,Math.min(1250,320+d*1.6));
+    drag.vx=Math.cos(a)*sp;drag.vy=Math.sin(a)*sp;aim(drag.vx,drag.vy,Math.min(26,(sp-420)/32+6));showPath(drag.vx,drag.vy)});
   function up(){if(!drag)return;var d=drag;drag=null;
     if(!d.moved){var t=0.9+Math.random()*.25,vx=(TX-BX)/t,vy=(ty-BY+(Math.random()*120-60)-G*t*t/2)/t;aim(vx,vy,18);showPath(vx,vy);later(function(){shoot(vx,vy)},500);return}
     shoot(d.vx,d.vy)}
@@ -3449,6 +3452,239 @@ defPlace('cl_play',{music:'park',floor:530,right:'cl_wait',tip:'פִּנַּת �
   }});
 /* עיגול בתפריט בלי צלב */
 (function(){var _m=SCENES.menu;SCENES.menu=function(){_m();[].slice.call(sceneEl.querySelectorAll('.tile')).forEach(function(d){if(d.textContent==='🏥')d.textContent='🩺'})}})();
+</script>
+
+<script>
+/* ===== עולם האותיות: ארנבונת במקום מפלצת, יד מנחה והסברים בכל המשחקים; דמויות נכנסות למכולות ===== */
+/* יד מנחה: tap = הקשה במקום, drag = גרירה ממקום למקום. חוזרת כמה פעמים ונעלמת, או נעלמת במגע ראשון */
+function guideHand(kind,x1,y1,x2,y2,times){
+  var h=layer('left:'+x1+'px;top:'+y1+'px;width:90px;height:90px;font-size:70px;z-index:9500;pointer-events:none;transition:left 1.1s ease-in-out,top 1.1s ease-in-out,transform .25s;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))','👆');
+  var n=0,max=times||3;
+  function step(){if(!h.isConnected)return;if(n++>=max){h.remove();return}
+    if(kind==='tap'){h.style.transform='scale(.8) translateY(10px)';later(function(){h.style.transform='';fx(x1+20,y1-10,'✨',30)},250);later(step,1200)}
+    else{h.style.transition='none';h.style.left=x1+'px';h.style.top=y1+'px';h.style.transform='scale(.85)';
+      requestAnimationFrame(function(){requestAnimationFrame(function(){h.style.transition='left 1.2s ease-in-out,top 1.2s ease-in-out,transform .25s';h.style.left=x2+'px';h.style.top=y2+'px'})});
+      later(function(){h.style.transform=''},1300);later(step,1900)}}
+  later(step,700);
+  var kill=function(){if(h.isConnected)h.remove();sceneEl.removeEventListener('pointerdown',kill,true)};
+  later(function(){sceneEl.addEventListener('pointerdown',kill,true)},400);
+  return h}
+
+/* ---- כרטיס אות גדול: כפתור חזרה ברור והסבר ---- */
+(function(){var _big=bigLetter;bigLetter=function(i){_big(i);
+  var ovs=sceneEl.querySelectorAll('.layer'),ov=ovs[ovs.length-1];if(!ov)return;
+  var b=document.createElement('div');b.style.cssText='position:absolute;left:430px;top:525px;width:140px;height:80px;border-radius:40px;background:#6cd07a;color:#fff;font-size:46px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 rgba(0,0,0,.18);animation:bounce 1.6s infinite';b.textContent='🚂✔️';ov.appendChild(b);
+  if(!WORLD.abcTipBig||WORLD.abcTipBig<3){WORLD.abcTipBig=(WORLD.abcTipBig||0)+1;wsave();later(function(){if(ov.isConnected)say('כְּשֶׁמְּסַיְּמִים, נוֹגְעִים בַּכַּפְתּוֹר הַיָּרֹק כְּדֵי לַחֲזֹר לָרַכֶּבֶת')},4200)}}})();
+
+/* ---- רכבת האותיות: הסבר ויד ---- */
+(function(){var _t=SCENES.abc_train;SCENES.abc_train=function(){_t();var he=abcL()==='he';
+  tip('רַכֶּבֶת הָאוֹתִיּוֹת! כָּל קָרוֹן הוּא אוֹת. נוֹגְעִים בְּקָרוֹן, וְרוֹאִים אֶת הָאוֹת בְּגָדוֹל עִם תְּמוּנָה. כָּל אוֹת שֶׁרָאִינוּ מְקַבֶּלֶת כּוֹכָב.',1500);
+  later(function(){guideHand('tap',he?835:115,190,0,0,4)},1600)}})();
+
+/* ---- בלונים: הסבר ויד ---- */
+(function(){var _b=SCENES.abc_balloons;SCENES.abc_balloons=function(){_b();
+  tip('מַקְשִׁיבִים אֵיזוֹ אוֹת צָרִיךְ, וּמְחַפְּשִׂים בָּלוֹן עִם הָאוֹת הַזֹּאת. נוֹגְעִים בּוֹ וְהוּא מִתְפּוֹצֵץ! רוֹצִים לִשְׁמֹעַ שׁוּב? נוֹגְעִים בָּאוֹת לְמַעְלָה.',2600);
+  later(function(){guideHand('tap',470,95,0,0,3)},2700)}})();
+
+/* ---- כותבים באצבע: הסבר ויד ---- */
+(function(){var _w=SCENES.abc_trace;SCENES.abc_trace=function(){_w();
+  tip('מַעֲבִירִים אֶת הָאֶצְבַּע עַל הָאוֹת הָאֲפֹרָה וְצוֹבְעִים אוֹתָהּ. כְּשֶׁהִיא כִּמְעַט כֻּלָּהּ צְבוּעָה — הִצְלַחְנוּ! הַסְּפוֹג מוֹחֵק, וְהַחִצִּים מַחְלִיפִים אוֹת.',2600);
+  later(function(){guideHand('drag',440,180,470,430,3)},2700)}})();
+
+/* ---- לוח המדבקות: הסבר ---- */
+(function(){var _s=SCENES.abc_stickers;SCENES.abc_stickers=function(){_s();
+  later(function(){guideHand('tap',abcL()==='he'?835:115,150,0,0,2)},1500)}})();
+
+/* ---- הארנבונת והסל (במקום המפלצת) ---- */
+function bunnySVG(happy){return '<svg viewBox="0 0 220 240" width="220" height="240" style="overflow:visible">'+
+  '<ellipse cx="78" cy="48" rx="20" ry="52" fill="#fff" stroke="#f0c8d8" stroke-width="4" transform="rotate(-12 78 48)"/><ellipse cx="78" cy="52" rx="9" ry="36" fill="#ffc2d6" transform="rotate(-12 78 52)"/>'+
+  '<ellipse cx="142" cy="48" rx="20" ry="52" fill="#fff" stroke="#f0c8d8" stroke-width="4" transform="rotate(12 142 48)"/><ellipse cx="142" cy="52" rx="9" ry="36" fill="#ffc2d6" transform="rotate(12 142 52)"/>'+
+  '<ellipse cx="110" cy="190" rx="70" ry="52" fill="#fff" stroke="#f0c8d8" stroke-width="4"/><circle cx="110" cy="122" r="60" fill="#fff" stroke="#f0c8d8" stroke-width="4"/>'+
+  '<circle cx="88" cy="116" r="'+(happy?0:9)+'" fill="#333"/><circle cx="132" cy="116" r="'+(happy?0:9)+'" fill="#333"/>'+
+  (happy?'<path d="M78 118 q10 -12 20 0 M122 118 q10 -12 20 0" stroke="#333" stroke-width="5" fill="none" stroke-linecap="round"/>':'<circle cx="91" cy="112" r="3" fill="#fff"/><circle cx="135" cy="112" r="3" fill="#fff"/>')+
+  '<circle cx="76" cy="138" r="10" fill="#ffc2d6"/><circle cx="144" cy="138" r="10" fill="#ffc2d6"/><path d="M104 130 h12 l-6 7z" fill="#ff8fb1"/><path d="M110 137 q-8 10 -16 4 M110 137 q8 10 16 4" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  '<path d="M96 66 q14 -14 28 0 q-14 10 -28 0z" fill="#ff6b8b"/><circle cx="110" cy="66" r="6" fill="#ff3d6b"/></svg>'}
+SCENES.abc_monster=function(){
+  var S=abcSet(),he=abcL()==='he';sceneEl.style.background='linear-gradient(#dff4ff,#fff6fb 62%,#bfe8a8 62%)';abcBack('abc_menu');
+  ['🌷','🌼','🌷','🌸'].forEach(function(f,i){var d=thing(emo(f,46),90+i*270,430,{fixed:true});d.style.pointerEvents='none'});
+  var bun=layer('left:250px;top:120px;width:220px;height:240px;z-index:20;pointer-events:none',bunnySVG(false));
+  var bask=layer('left:500px;top:250px;width:200px;height:130px;z-index:21;pointer-events:none');
+  var inBask=[];function drawB(){bask.innerHTML='<svg viewBox="0 0 200 130" width="200" height="130" style="position:absolute;left:0;top:0;overflow:visible"><path d="M30 40 Q100 -40 170 40" stroke="#a0683a" stroke-width="10" fill="none"/></svg>'+
+    inBask.slice(-4).map(function(p,i){return '<div style="position:absolute;left:'+(14+i*42)+'px;top:-6px;width:54px;height:54px">'+emo(p,50)+'</div>'}).join('')+
+    '<svg viewBox="0 0 200 130" width="200" height="130" style="position:absolute;left:0;top:0;overflow:visible"><path d="M8 44 H192 L172 128 H28 Z" fill="#d9a066" stroke="#a0683a" stroke-width="5"/><path d="M20 70 H180 M26 96 H174" stroke="#a0683a" stroke-width="4" opacity=".6"/><path d="M60 44 V128 M100 44 V128 M140 44 V128" stroke="#a0683a" stroke-width="3" opacity=".45"/></svg>'}
+  drawB();
+  var sign=layer('left:740px;top:150px;width:130px;height:110px;border-radius:26px;background:#fff;border:6px solid #ff8fb1;font:bold 70px '+letterFont()+';text-align:center;line-height:100px;color:#ff6b8b;z-index:21;cursor:pointer');
+  var sc=layer('left:880px;top:40px;width:100px;height:56px;border-radius:28px;background:#fff;font:bold 30px system-ui;text-align:center;line-height:56px;z-index:50;pointer-events:none','⭐0');
+  var cur=0,score=0,cards=[],first=true;
+  function ends(){return S[cur][4]?'שֶׁנִּגְמֶרֶת בָּאוֹת':'שֶׁמַּתְחִילָה בָּאוֹת'}
+  function want(){return he?[['he','הָאַרְנֶבֶת אוֹסֶפֶת תְּמוּנוֹת לַסַּל. תְּבִיאִי לָהּ תְּמוּנָה '+ends()+' '+S[cur][1]]]:[['he','הָאַרְנֶבֶת אוֹסֶפֶת תְּמוּנוֹת לַסַּל. תְּבִיאִי לָהּ תְּמוּנָה '+ends()],['en',S[cur][0]]]}
+  sign.addEventListener('click',function(){ac();sayParts(want())});
+  function back(e,x,y){e.style.transition='left .35s,top .35s';e.style.left=x+'px';e.style.top=y+'px';setTimeout(function(){e.style.transition=''},380)}
+  function round(){cards.forEach(function(c){c.remove()});cards=[];cur=Math.floor(Math.random()*S.length);sign.textContent=S[cur][0];anim(sign,'jump');bun.innerHTML=bunnySVG(false);
+    var opts=[cur];while(opts.length<3){var k=Math.floor(Math.random()*S.length);if(opts.indexOf(k)<0&&S[k][he?3:2]!==S[cur][he?3:2])opts.push(k)}
+    opts.sort(function(){return Math.random()-.5});
+    opts.forEach(function(k,n){var x=260+n*240,y=525,pic=he?S[k][3]:S[k][2];
+      var c=thing('<div style="width:126px;height:126px;border-radius:30px;background:#fff;box-shadow:0 6px 14px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center">'+emo(pic,86)+'</div>',x,y,{
+        onTap:function(){ac();sayParts(abcWordParts(k))},
+        onDrop:function(e,p){if(p.x>430&&p.x<760&&p.y>150&&p.y<420){
+          if(k===cur){e.remove();inBask.push(pic);drawB();bun.innerHTML=bunnySVG(true);anim(bun,'jump');anim(bask,'bounce');sfx.chime();later(function(){sfx.giggle()},400);score++;sc.textContent='⭐'+score;abcLearn(cur);
+            for(var q=0;q<6;q++)fx(470+Math.random()*240,170+Math.random()*120,rnd(['💖','⭐','✨']),40);
+            sayParts(he?[['he','תּוֹדָה! '+S[k][2]+' '+(S[k][4]?'נִגְמָר':'מַתְחִיל')+' בָּאוֹת '+S[k][1]+'!']]:[['he','תּוֹדָה!'],['en',S[k][1]+'.'],['he',(S[k][4]?'נִגְמָר':'מַתְחִיל')+' בָּאוֹת'],['en',S[k][0]+'!']]);later(round,3200)}
+          else{anim(bun,'wiggle');tone(500,.15,{type:'triangle',v:.1});tone(420,.2,{type:'triangle',v:.1,delay:.15});
+            sayParts(he?[['he','הַתְּמוּנָה הַזֹּאת הִיא '+S[k][2]+'. נְנַסֶּה תְּמוּנָה אַחֶרֶת?']]:[['he','זֶה'],['en',S[k][1]+'.'],['he','נְנַסֶּה תְּמוּנָה אַחֶרֶת?']]);back(e,x,y)}}
+          else back(e,x,y)}});
+      c.style.zIndex=60;cards.push(c)});
+    later(function(){sayParts(want())},500);
+    if(first){first=false;later(function(){var c0=cards[0];if(c0)guideHand('drag',parseFloat(c0.style.left)-20,parseFloat(c0.style.top)-10,580,260,3)},4500)}}
+  later(function(){say('הָאַרְנֶבֶת אוֹסֶפֶת תְּמוּנוֹת לַסַּל שֶׁלָּהּ. נוֹגְעִים בִּתְמוּנָה כְּדֵי לִשְׁמֹעַ מָה הִיא, וְגוֹרְרִים לַסַּל אֶת הַתְּמוּנָה הַנְּכוֹנָה.')},400);
+  later(round,7200);
+};
+/* תפריט האותיות: ארנבונת במקום מפלצת */
+(function(){var _m=SCENES.abc_menu;SCENES.abc_menu=function(){_m();
+  [].slice.call(sceneEl.querySelectorAll('.tile')).forEach(function(d){if(d.textContent==='👾'){var n=d.cloneNode(true);n.textContent='🧺';d.parentNode.replaceChild(n,d);n.addEventListener('click',function(){ac();sfx.pop();say('הָאַרְנֶבֶת וְהַסַּל');go('abc_monster')})}});
+  tip(abcL()==='he'?'מָה מְשַׂחֲקִים? רַכֶּבֶת הָאוֹתִיּוֹת, בָּלוֹנִים, הָאַרְנֶבֶת וְהַסַּל, כּוֹתְבִים בָּאֶצְבַּע, אוֹ לוּחַ הַמַּדְבֵּקוֹת.':'מָה מְשַׂחֲקִים בְּאַנְגְּלִית? רַכֶּבֶת, בָּלוֹנִים, הָאַרְנֶבֶת וְהַסַּל, כְּתִיבָה, אוֹ מַדְבֵּקוֹת.',600)}})();
+
+/* ===== העבודה של אבא: גוררים דמות למכולה — היא נכנסת פנימה ===== */
+(function(){var _drop=dropObj;dropObj=function(o,el,p){
+  if(CUR_PLACE==='of_yard'&&(o.k==='p'||o.k==='dog')){
+    for(var i=0;i<3;i++){var x=150+i*250;if(p.x>x&&p.x<x+220&&p.y>130&&p.y<340){
+      clearState(o);o.place='ct_'+(i+1);o.x=220;o.y=o.k==='p'?Math.round(footY(o,540)):505;wsave();
+      noise(.5,{f:300,v:.15,type:'lowpass'});tone(120,.5,{type:'sawtooth',lp:400,v:.08});sfx.whoosh();go('pl_ct_'+(i+1));return}}}
+  return _drop(o,el,p)}})();
+PL.of_yard.tip='הֶחָצֵר! מוֹשִׁיבִים מִישֶׁהוּ בַּמֶּלְגֵּזָה אוֹ בַּטְּרַקְטוֹר, וְגוֹרְרִים כְּדֵי לִנְהֹג. הַחִצִּים מְרִימִים וּמוֹרִידִים צִנּוֹרוֹת. נוֹגְעִים בַּמְּכוֹלָה כְּדֵי לִפְתֹּחַ אוֹתָהּ, אוֹ גּוֹרְרִים דְּמוּת לַמְּכוֹלָה וְהִיא נִכְנֶסֶת פְּנִימָה.';
+</script>
+
+<script>
+/* ===== אמבטיה: בגד ים בכניסה, יוצאים רטובים, מגבת מנגבת ===== */
+var FEMALE_REFS=[1,2,5,8,9];
+function isGirlC(c,ref){return FEMALE_REFS.indexOf(ref)>=0||c.top==='dress'||c.bottom==='skirt'}
+(function(){var _pt=partTop;partTop=function(st,col){
+  if(st==='swim1')return '<path d="M44 90 V100 M76 90 V100" stroke="'+col+'" stroke-width="6" stroke-linecap="round"/><path d="M38 100 Q60 94 82 100 L86 150 Q72 166 60 164 Q48 166 34 150 Z" fill="'+col+'"/><g fill="#fff" opacity=".85"><circle cx="50" cy="114" r="4"/><circle cx="70" cy="122" r="4"/><circle cx="54" cy="136" r="4"/><circle cx="72" cy="144" r="3.5"/></g>';
+  if(st==='bare')return '<path d="M35 90 Q60 83 85 90 L87 152 L33 152 Z" fill="'+col+'"/><path d="M52 118 q8 5 16 0" stroke="rgba(0,0,0,.15)" stroke-width="3" fill="none"/>';
+  return _pt(st,col)}})();
+(function(){var _cs=charSVG;charSVG=function(c,w,crop){
+  if(c.swim){var d=JSON.parse(JSON.stringify(c));delete d.swim;
+    if(c.swim==='f'){d.top='swim1';d.tcol='#ff5fa2'}else{d.top='bare';d.tcol=c.skin;d.bottom='shorts';d.bcol='#2bb3ff'}
+    if(c.swim==='f'){d.bottom='none'}d.shoes=c.skin;if(d.hat==='cap')d.hat='';
+    var s=_cs(d,w,crop);
+    if(c.wet&&!crop)s=s.replace(/<\/svg>$/,'<g fill="#4fb3ff" opacity=".9"><path d="M20 30 q4 8 0 12 q-4 -4 0 -12z"/><path d="M100 46 q4 8 0 12 q-4 -4 0 -12z"/><path d="M30 112 q4 8 0 12 q-4 -4 0 -12z"/><path d="M92 130 q4 8 0 12 q-4 -4 0 -12z"/><path d="M60 8 q4 8 0 12 q-4 -4 0 -12z"/></g><path d="M34 22 q26 -18 52 0" stroke="#9fdcff" stroke-width="4" fill="none" opacity=".7"/></svg>');
+    return s}
+  return _cs(c,w,crop)}})();
+(function(){var _pb=partBottom;partBottom=function(st,col){if(st==='none')return '';return _pb(st,col)}})();
+/* מצב רחצה/רטוב משפיע על הציור */
+(function(){var _ap=applyState;applyState=function(o,el){_ap(o,el);
+  if(o.k==='p'&&el.render&&el._c){var want=(o.bath||o.wet)?(isGirlC(PEOPLE[o.ref].c,o.ref)?'f':'m'):'';var wet=!!o.wet&&!o.bath;
+    if((el._c.swim||'')!==want||!!el._c.wet!==wet){if(want)el._c.swim=want;else delete el._c.swim;if(wet)el._c.wet=1;else delete el._c.wet;el.render()}
+    if(o.wet&&!o.bath){var old=el.querySelector('.badge');if(old)old.remove();badge(el,'💧')}}}})();
+/* יציאה מהאמבטיה בגרירה: נשארים רטובים בבגד ים */
+(function(){var _drop=dropObj;dropObj=function(o,el,p){var was=o.k==='p'&&o.bath;_drop(o,el,p);
+  if(was&&!o.bath){o.wet=1;if(el.isConnected)applyState(o,el);wsave();if(once('wetsay',8000))say('בְּרָרָר... רָטֹב! צָרִיךְ מַגֶּבֶת')}}})();
+
+/* מגבת */
+ASVG.TOWEL=function(s){return asv(s,'<g transform="rotate(-8 60 60)"><rect x="14" y="20" width="92" height="80" rx="10" fill="#ff9fc7"/><rect x="14" y="34" width="92" height="10" fill="#fff" opacity=".9"/><rect x="14" y="78" width="92" height="10" fill="#fff" opacity=".9"/><g stroke="#ff9fc7" stroke-width="4"><path d="M18 100 v8 M30 100 v8 M42 100 v8 M54 100 v8 M66 100 v8 M78 100 v8 M90 100 v8 M102 100 v8"/></g></g>')};
+(function(){var _drop=dropObj;dropObj=function(o,el,p){
+  if(o.k==='it'&&o.t==='TOWEL'&&!exitAt(p)){
+    for(var id in ELS){var t=ELS[id],q=t._o;if(!t.isConnected||!q||(q.k!=='p'&&q.k!=='dog'))continue;var qp=pos(t);
+      if(dist(p,qp)<90){
+        if(q.k==='dog'){anim(t,'shake');sfx.woof&&sfx.woof();fx(qp.x,qp.y-20,'💦',36);backTo(o,el);return}
+        if(q.bath){backTo(o,el);say('קֹדֶם יוֹצְאִים מֵהָאַמְבַּטְיָה, וְאָז מְנַגְּבִים');return}
+        if(!q.wet){backTo(o,el);anim(t,'jump');say(rnd(['כְּבָר יָבֵשׁ!','אֲנִי יָבֵשׁ, תּוֹדָה!']));return}
+        var k=0,tx=qp.x,ty=qp.y-40;el.style.zIndex=99999;
+        var iv=setInterval(function(){el.style.left=(tx+(k%2?-30:30))+'px';el.style.top=(ty+(k%3)*12)+'px';noise(.12,{f:1200,v:.08});if(k%2)fx(tx+(Math.random()*60-30),ty,'💧',24);
+          if(++k>=8){clearInterval(iv);delete q.wet;applyState(q,t);wsave();anim(t,'jump');sfx.sparkle();fx(qp.x,qp.y-90,'✨',44);say(rnd(['יָבֵשׁ וְנָעִים!','אֵיזֶה כֵּיף, יָבֵשׁ!']));backTo(o,el)}},160);timers.push(iv);return}}}
+  return _drop(o,el,p)}})();
+
+/* חדר האמבטיה: מתלה מגבות, הדגשת האמבטיה בזמן גרירה, הסבר */
+(function(){var _bg=PL.u_bath.bg;PL.u_bath.bg=function(id){_bg(id);
+  layer('left:830px;top:200px;width:150px;height:16px;border-radius:8px;background:#c0c9d6;z-index:5;pointer-events:none');
+  var rack=layer('left:840px;top:214px;width:130px;height:110px;z-index:6;cursor:pointer','<svg viewBox="0 0 130 110" width="130" height="110"><rect x="4" y="0" width="56" height="96" rx="8" fill="#ff9fc7"/><rect x="4" y="16" width="56" height="8" fill="#fff"/><rect x="4" y="74" width="56" height="8" fill="#fff"/><rect x="70" y="0" width="56" height="104" rx="8" fill="#8fd3ff"/><rect x="70" y="16" width="56" height="8" fill="#fff"/><rect x="70" y="82" width="56" height="8" fill="#fff"/></svg>');
+  rack.addEventListener('click',function(){ac();sfx.pop();anim(rack,'wiggle');var o=newObj({k:'it',t:'TOWEL',x:440,y:470,s:80,place:id});anim(renderObj(o),'bounce');if(once('towelsay',15000))say('הִנֵּה מַגֶּבֶת! גּוֹרְרִים אוֹתָהּ עַל מִי שֶׁרָטֹב')});
+  /* הדגשת האמבטיה כשגוררים דמות */
+  var glow=layer('left:470px;top:300px;width:350px;height:210px;border-radius:40px;z-index:119;pointer-events:none;opacity:0;transition:opacity .2s;box-shadow:0 0 0 8px rgba(79,179,255,.55),0 0 40px 10px rgba(79,179,255,.45);background:rgba(191,233,255,.25)');
+  var arrow=layer('left:610px;top:200px;width:80px;height:80px;font-size:64px;text-align:center;z-index:121;pointer-events:none;opacity:0;transition:opacity .2s;animation:bounce 1s infinite','⬇️');
+  var iv=setInterval(function(){var on=false;for(var k in drags){var d=drags[k];if(d&&d.el&&d.el._o&&(d.el._o.k==='p'||d.el._o.k==='dog')&&!d.el._o.bath)on=true}glow.style.opacity=on?1:0;arrow.style.opacity=on?1:0},120);timers.push(iv);
+  PL.u_bath.features=[{r:rect(480,300,330,200),accept:isPD,z:800,drop:function(o,el){delete o.wet;o.bath=true;snap(o,el,560+Math.random()*170,o.k==='p'?footY(o,455):430);applyState(o,el);sfx.splash();
+    for(var q=0;q<10;q++)later(function(){fx(500+Math.random()*290,330+Math.random()*30,rnd(['🫧','💦','🫧']),34)},q*60);anim(el,'jump');
+    say(o.k==='p'?rnd(['יוּפִּי! לוֹבְשִׁים בֶּגֶד יָם וְנִכְנָסִים לָאַמְבַּטְיָה עִם בּוּעוֹת!','שְׁלוּלִית שֶׁל בּוּעוֹת! אֵיזֶה כֵּיף!']):'סוֹל בָּאַמְבַּטְיָה! שְׁפְּרִיץ!')}}];
+}})();
+PL.u_bath.tip='הָאַמְבַּטְיָה! גּוֹרְרִים דְּמוּת לָאַמְבַּטְיָה — הִיא לוֹבֶשֶׁת בֶּגֶד יָם וְנִכְנֶסֶת לַבּוּעוֹת. כְּשֶׁמּוֹצִיאִים אוֹתָהּ הִיא רְטֻבָּה, וְאָז נוֹגְעִים בַּמַּגָּבוֹת וְגוֹרְרִים מַגֶּבֶת עָלֶיהָ כְּדֵי לְנַגֵּב.';
+</script>
+
+<script>
+/* ===== כסא בגודל קבוע: הדמות מתאימה את עצמה לכסא, לא הכסא לדמות ===== */
+var CHAIR_DESIGN='<rect x="38" y="4" width="44" height="54" rx="8" fill="#a0683a"/><rect x="44" y="12" width="32" height="10" rx="4" fill="#b97b47"/>'+
+  '<rect x="28" y="62" width="8" height="38" rx="3" fill="#8a5a2b"/><rect x="84" y="62" width="8" height="38" rx="3" fill="#8a5a2b"/>'+
+  '<rect x="22" y="52" width="76" height="12" rx="5" fill="#c98b52" stroke="#8a5a2b" stroke-width="2"/>';
+var CHAIR_S=90,CHAIR_PX=.0096*CHAIR_S,CHAIR_SEAT_H=(100-52)*CHAIR_PX;/* גובה המושב מהרצפה בפיקסלים */
+ASVG['🪑']=function(s){return asv(s,CHAIR_DESIGN)};
+/* ציור הכסא בתוך הדמות היושבת — בגודל קבוע בפיקסלים, בלי קשר לגודל הדמות */
+(function(){var _cs=charSVG;charSVG=function(c,w,crop){
+  if(!(c.sit&&c.chair)||crop)return _cs(c,w,crop);
+  var d=JSON.parse(JSON.stringify(c));d.chair=false;var out=_cs(d,w,crop),k=w/120;
+  var g='<g transform="translate(60 182) scale('+(CHAIR_PX/k).toFixed(4)+') translate(-60 -52)">'+CHAIR_DESIGN+'</g>';
+  out=out.replace(/^(<svg[^>]*>)/,function(h){return (h.indexOf('overflow')<0?h.replace('style="','style="overflow:visible;'):h)+g});
+  return out}})();
+/* מיקום: הירכיים יושבות בדיוק על המושב */
+function sitY(o,seatTop){return Math.round(seatTop-74.5*pK(o))}
+seatFeature=function(x,y,w,h,sx,floorY,kind){return {r:rect(x,y,w,h),accept:isPD,drop:function(o,el){
+  o.seat=o.k==='p'?(kind||'chair'):true;
+  snap(o,el,sx,o.k==='p'?((kind||'chair')==='chair'?sitY(o,floorY-CHAIR_SEAT_H):footY(o,floorY)):floorY-30);sfx.pop()}}};
+/* ישיבה על כסא שהוא חפץ (🪑): בלי לצייר כסא נוסף, והדמות על המושב שלו */
+(function(){var _drop=dropObj;dropObj=function(o,el,p){
+  var was=o.k==='p'&&!o.seat;_drop(o,el,p);
+  if(was&&o.seat==='chair'&&el.isConnected){
+    for(var k in ELS){var e=ELS[k],q=e._o;if(!e.isConnected||!q||q.k!=='it'||q.t!=='🪑')continue;var qp=pos(e),s=q.s||70;
+      if(Math.abs(o.x-qp.x)<2&&Math.abs(p.y-qp.y)<s*.9+60){o.seat='item';var seatTop=qp.y+.0384*s;o.y=sitY(o,seatTop);el.style.top=o.y+'px';applyState(o,el);wsave();return}}}
+}})();
+(function(){var _r=renderObj;renderObj=function(o){if(o.k==='it'&&o.t==='🪑')o.s=CHAIR_S;return _r(o)}})();
+FURN['🪑']=CHAIR_S;
+</script>
+
+<script>
+/* ===== מטבח: מקפיא, ערבוב צבעים בסיר, הוצאת מנות אחרי הבישול ===== */
+var FOODCOL={'🍅':'#e53935','🍓':'#ff3d5a','🍎':'#e53935','🍉':'#ff5f6d','🌶️':'#d32f2f','🍒':'#c62828','🥛':'#ffffff','🧊':'#e6f7ff','🍦':'#fff6e0','🍨':'#fff0f5','🍧':'#ffd6ec','🥚':'#fff3c4',
+  '🧀':'#ffd54f','🍌':'#ffe066','🍯':'#f5a623','🥕':'#ff8a1f','🍊':'#ff9f1c','🥦':'#43a047','🥗':'#66bb6a','🥒':'#6cbf4a','🍄':'#a1887f','🐟':'#9fb7c9','🍗':'#c98b52','🍞':'#e0b070','🍪':'#8d5524','🍇':'#8e44ad','🫐':'#3f51b5','🧃':'#ffb74d','🍰':'#ffd1dc'};
+function hexRGB(h){h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function mixCol(list){if(!list.length)return '#9aa3ab';var r=0,g=0,b=0;list.forEach(function(t){var c=hexRGB(FOODCOL[t]||'#c58b4e');r+=c[0];g+=c[1];b+=c[2]});var n=list.length;
+  return '#'+[r,g,b].map(function(v){return ('0'+Math.round(v/n).toString(16)).slice(-2)}).join('')}
+/* מנה בקערה בצבע המרק: SOUP#rrggbb */
+(function(){var _e=emo;emo=function(t,size){if(typeof t==='string'&&t.indexOf('SOUP#')===0){var col=t.slice(4);
+  return '<span class="emo" style="font-size:'+size+'px;line-height:0"><span class="flip" style="display:inline-block">'+asv(size,'<ellipse cx="60" cy="44" rx="50" ry="14" fill="'+col+'"/><path d="M10 44 Q14 92 60 94 Q106 92 110 44 Z" fill="#ffffff" stroke="#cfd8e3" stroke-width="4"/><path d="M22 58 Q60 66 98 58" stroke="#ff8fb1" stroke-width="5" fill="none"/><ellipse cx="60" cy="44" rx="50" ry="14" fill="none" stroke="#cfd8e3" stroke-width="4"/><path d="M40 30 q6 -10 0 -18 M60 26 q6 -10 0 -18 M80 30 q6 -10 0 -18" stroke="#ccc" stroke-width="3" fill="none" opacity=".8"/><circle cx="46" cy="42" r="4" fill="#fff" opacity=".5"/>')+'</span></span>'}
+  return _e(t,size)}})();
+(function(){var _f=isFood;isFood=function(t){return (typeof t==='string'&&t.indexOf('SOUP#')===0)||_f(t)}})();
+['🧊','🍨','🍧'].forEach(function(f){if(FOODS.indexOf(f)<0)FOODS.push(f)});
+POT.cook=POT.cook||0;POT.ready=!!POT.ready;POT.portions=POT.portions||0;
+
+(function(){var _bg=PL.h_kitchen.bg;PL.h_kitchen.bg=function(id){_bg(id);
+  var soupEl=document.getElementById('soup');
+  function paint(){if(!soupEl)return;soupEl.setAttribute('fill',mixCol(POT.c));soupEl.style.transition='fill .6s'}
+  paint();
+  /* מחליפים את ההתנהגות של הסיר: לוקחים את הקודם ושמים חדש */
+  var old=[].slice.call(sceneEl.querySelectorAll('.layer')).filter(function(l){return l.querySelector&&l.querySelector('#soup')})[0];
+  if(old){var pot=old.cloneNode(true);old.parentNode.replaceChild(pot,old);soupEl=pot.querySelector('#soup');paint();
+    var bar=layer('left:220px;top:196px;width:160px;height:16px;border-radius:8px;background:#fff;border:3px solid #cfd8e3;z-index:60;pointer-events:none;opacity:0;transition:opacity .3s','<div style="height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ffd23f,#ff8a1f)"></div>');
+    var fill=bar.firstChild;
+    function showBar(){bar.style.opacity=POT.c.length&&!POT.ready?1:0;fill.style.width=Math.min(100,POT.cook)+'%'}
+    showBar();
+    pot.addEventListener('click',function(){ac();
+      if(POT.ready&&POT.portions>0){POT.portions--;var col=mixCol(POT.c);sfx.splash();var o=newObj({k:'it',t:'SOUP'+col,x:450+(2-POT.portions)*65,y:330,s:66,place:id});anim(renderObj(o),'jump');fx(300,240,'✨',36);
+        if(POT.portions===0){POT.c=[];POT.ready=false;POT.cook=0;paint();say('הַסִּיר רֵיק! אֶפְשָׁר לְבַשֵּׁל מֵחָדָשׁ')}else if(once('portion',4000))say('הִנֵּה מָנָה! עוֹד '+(POT.portions===1?'מָנָה אַחַת':'שְׁתֵּי מָנוֹת')+' בַּסִּיר');showBar();return}
+      if(!POT.c.length){sfx.click();say('הַסִּיר רֵיק. זוֹרְקִים לְתוֹכוֹ אֹכֶל!');return}
+      if(!POT.fire){sfx.click();say('צָרִיךְ לְהַדְלִיק אֶת הָאֵשׁ בַּכַּפְתּוֹר, וּלְחַכּוֹת שֶׁהַמָּרָק יִתְבַּשֵּׁל');return}
+      sfx.bubble();say('עוֹד רֶגַע... הַמָּרָק מִתְבַּשֵּׁל')});
+    every(function(){if(POT.fire&&POT.c.length&&!POT.ready){POT.cook+=8;if(POT.cook>=100){POT.ready=true;POT.portions=3;sfx.chime();for(var q=0;q<8;q++)fx(220+Math.random()*160,230,rnd(['✨','⭐','😋']),32);say('הַמָּרָק מוּכָן! נוֹגְעִים בַּסִּיר כְּדֵי לְהוֹצִיא מָנוֹת')}showBar()}},400);
+    PL.h_kitchen.features=[{r:rect(200,220,200,160),accept:function(o){return o.k==='it'&&isFood(o.t)&&o.t!=='🍲'&&o.t.indexOf('SOUP#')!==0},drop:function(o,el){delete WORLD.objs[o.id];el.remove();wsave();
+      if(POT.ready){POT.ready=false;POT.portions=0}POT.c.push(o.t);if(POT.c.length>8)POT.c.shift();POT.cook=Math.max(0,POT.cook-30);paint();sfx.splash();fx(300,250,'💦');showBar();
+      if(POT.c.length>=2&&once('mixsay',6000)){var a=POT.c[POT.c.length-2],b=POT.c[POT.c.length-1];if(FOODCOL[a]&&FOODCOL[b])later(function(){say('רוֹאִים? הַצְּבָעִים מִתְעַרְבְּבִים בַּסִּיר!')},400)}}}];
+  }
+  /* מקרר: הדלת העליונה היא מקפיא */
+  var fz=layer('left:844px;top:124px;width:132px;height:106px;z-index:41;cursor:pointer;border-radius:16px 16px 0 0');
+  fz.addEventListener('click',function(e){e.stopPropagation();ac();anim(fz,'shake');noise(.4,{f:4000,v:.06,type:'highpass'});
+    var t=rnd(['🧊','🧊','🍦','🍨','🍧']);var o=newObj({k:'it',t:t,x:820+Math.round(Math.random()*120),y:450,s:54,place:id});anim(renderObj(o),'bounce');for(var q=0;q<3;q++)fx(860+Math.random()*100,170,'❄️',28);
+    if(once('freezer',12000))say(t==='🧊'?'בְּרְרְר... קֶרַח מֵהַמַּקְפִּיא!':'מַשֶּׁהוּ קָפוּא וְטָעִים מֵהַמַּקְפִּיא!')});
+  layer('left:850px;top:132px;width:60px;height:30px;font-size:24px;pointer-events:none;z-index:42','❄️');
+}})();
+PL.h_kitchen.tip='בּוֹאִי נְבַשֵּׁל! זוֹרְקִים אֹכֶל לַסִּיר — וְהַצְּבָעִים מִתְעַרְבְּבִים. מַדְלִיקִים אֵשׁ בַּכַּפְתּוֹר, מְחַכִּים שֶׁהַמָּרָק יִתְבַּשֵּׁל, וְנוֹגְעִים בַּסִּיר כְּדֵי לְהוֹצִיא מָנוֹת. לְמַעְלָה בַּמְּקָרֵר יֵשׁ מַקְפִּיא עִם קֶרַח וּגְלִידָה.';
 </script>
 
 <script>
