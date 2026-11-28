@@ -1811,12 +1811,12 @@ defPlace('sm_store',{music:'store',tip:'סוּפֶּרְמַרְקֶט! תִּק
     layer('left:700px;top:290px;width:200px;height:20px;background:repeating-linear-gradient(90deg,#333 0 14px,#555 14px 28px);border-radius:8px;z-index:31;pointer-events:none');
     var scr=layer('left:900px;top:190px;width:80px;height:110px;background:#555;border-radius:10px;z-index:32;color:#9fe3a0;font:bold 40px system-ui;text-align:center;line-height:70px;cursor:pointer',String(SCAN.n));
     var scanner=layer('left:760px;top:250px;width:90px;height:44px;background:#e74c3c;border-radius:10px;z-index:33;box-shadow:0 0 12px #ff8080;pointer-events:none');
-    scr.addEventListener('click',function(){ac();tone(1200,.08,{type:'square',v:.1});tone(1600,.3,{type:'triangle',v:.15,delay:.08});if(SCAN.n)say('תּוֹדָה רַבָּה! לְהִתְרָאוֹת!');SCAN.n=0;scr.textContent='0';fx(940,170,'🪙',40)});
+    scr.addEventListener('click',function(){ac();tone(1200,.08,{type:'square',v:.1});tone(1600,.3,{type:'triangle',v:.15,delay:.08});if(SCAN.n)say(SCAN.items&&SCAN.items.length?'תּוֹדָה רַבָּה! הַקְּנִיּוֹת בַּשַּׂקִּיּוֹת. אֶפְשָׁר לָקַחַת אוֹתָן הַבַּיְתָה וּלְסַדֵּר בַּמְּקָרֵר!':'תּוֹדָה רַבָּה! לְהִתְרָאוֹת!');SCAN.n=0;scr.textContent='0';fx(940,170,'🪙',40);payBags()});
     function beep(){tone(1800,.09,{type:'square',v:.12});SCAN.n=Math.min(SCAN.n+1,99);scr.textContent=String(SCAN.n);anim(scr,'jump');if(SCAN.n<=20)say(HEB_NUM[SCAN.n])}
     PL.sm_store.features=[
-      {r:rect(700,220,200,110),accept:function(o){return o.k==='it'},drop:function(o,el){delete WORLD.objs[o.id];el.remove();delete ELS[o.id];beep();bag()}},
-      {r:rect(700,220,200,110),accept:function(o){return o.k==='cart'},drop:function(o,el){var its=(o.items||[]).slice();o.items=[];el.querySelector('.an').innerHTML=cartSVG(o);snap(o,el,620,500);its.forEach(function(t,i){setTimeout(function(){beep()},i*500)});setTimeout(bag,its.length*500)}}];
-    function bag(){var has=Object.keys(WORLD.objs).some(function(k){var q=WORLD.objs[k];return q.place===id&&q.t==='🛍️'});if(!has){var o=newObj({k:'it',t:'🛍️',x:880,y:470,s:64,place:id});renderObj(o)}}
+      {r:rect(700,220,200,110),accept:function(o){return o.k==='it'&&o.t.indexOf('BAG|')!==0},drop:function(o,el){delete WORLD.objs[o.id];el.remove();delete ELS[o.id];beep();(SCAN.items=SCAN.items||[]).push(o.t)}},
+      {r:rect(700,220,200,110),accept:function(o){return o.k==='cart'},drop:function(o,el){var its=(o.items||[]).slice();o.items=[];el.querySelector('.an').innerHTML=cartSVG(o);snap(o,el,620,500);its.forEach(function(t,i){setTimeout(function(){beep();(SCAN.items=SCAN.items||[]).push(t)},i*500)})}}];
+    function payBags(){var L=(SCAN.items||[]).splice(0);for(var b=0;b*4<L.length;b++)(function(b){setTimeout(function(){var o=newObj({k:'it',t:'BAG|'+L.slice(b*4,b*4+4).join('|'),x:760+b*70,y:480,s:80,place:id});anim(renderObj(o),'bounce');sfx.pop()},b*250)})(b)}
     nightLayer(id,true);
   }});
 
@@ -3685,6 +3685,125 @@ POT.cook=POT.cook||0;POT.ready=!!POT.ready;POT.portions=POT.portions||0;
   layer('left:850px;top:132px;width:60px;height:30px;font-size:24px;pointer-events:none;z-index:42','❄️');
 }})();
 PL.h_kitchen.tip='בּוֹאִי נְבַשֵּׁל! זוֹרְקִים אֹכֶל לַסִּיר — וְהַצְּבָעִים מִתְעַרְבְּבִים. מַדְלִיקִים אֵשׁ בַּכַּפְתּוֹר, מְחַכִּים שֶׁהַמָּרָק יִתְבַּשֵּׁל, וְנוֹגְעִים בַּסִּיר כְּדֵי לְהוֹצִיא מָנוֹת. לְמַעְלָה בַּמְּקָרֵר יֵשׁ מַקְפִּיא עִם קֶרַח וּגְלִידָה.';
+</script>
+
+<script>
+/* ===== חד קרן יושב על כס המלכות — פנים קדימה ===== */
+ASVG['🦄F']=function(s){return asv(s,
+  /* זנב מאחור */ '<path d="M86 86 Q118 70 108 40 Q116 66 96 80Z" fill="#ff8fd0"/><path d="M90 88 Q120 84 116 56" stroke="#8fd3ff" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+  /* גוף יושב */ '<ellipse cx="60" cy="82" rx="34" ry="22" fill="#fff" stroke="#e6d7f5" stroke-width="3"/><ellipse cx="60" cy="70" rx="22" ry="20" fill="#fff" stroke="#e6d7f5" stroke-width="3"/>'+
+  /* רגליים קדמיות ופרסות */ '<rect x="46" y="70" width="11" height="30" rx="5" fill="#fff" stroke="#e6d7f5" stroke-width="2"/><rect x="63" y="70" width="11" height="30" rx="5" fill="#fff" stroke="#e6d7f5" stroke-width="2"/><rect x="45" y="95" width="13" height="7" rx="3" fill="#c78bff"/><rect x="62" y="95" width="13" height="7" rx="3" fill="#c78bff"/>'+
+  /* רגליים אחוריות מקופלות */ '<ellipse cx="30" cy="92" rx="13" ry="9" fill="#fff" stroke="#e6d7f5" stroke-width="2"/><ellipse cx="90" cy="92" rx="13" ry="9" fill="#fff" stroke="#e6d7f5" stroke-width="2"/>'+
+  /* רעמה משני הצדדים */ '<path d="M34 12 Q20 30 26 56 Q32 44 38 50 Q34 34 42 22Z" fill="#ff8fd0"/><path d="M86 12 Q100 30 94 56 Q88 44 82 50 Q86 34 78 22Z" fill="#8fd3ff"/><path d="M40 8 Q30 22 34 38 L42 24Z" fill="#ffd23f"/><path d="M80 8 Q90 22 86 38 L78 24Z" fill="#b07bff"/>'+
+  /* אוזניים */ '<path d="M40 6 L36 -12 L50 2Z" fill="#fff" stroke="#e6d7f5" stroke-width="2"/><path d="M80 6 L84 -12 L70 2Z" fill="#fff" stroke="#e6d7f5" stroke-width="2"/><path d="M41 3 L39 -6 L46 1Z" fill="#ffc2d6"/><path d="M79 3 L81 -6 L74 1Z" fill="#ffc2d6"/>'+
+  /* ראש מקדימה */ '<ellipse cx="60" cy="24" rx="24" ry="22" fill="#fff" stroke="#e6d7f5" stroke-width="3"/><ellipse cx="60" cy="40" rx="15" ry="10" fill="#ffe3ef"/>'+
+  /* קרן */ '<path d="M54 4 L60 -28 L66 4Z" fill="#ffd23f" stroke="#e0a800" stroke-width="2"/><path d="M56 -4 L64 -8 M55 -14 L63 -18" stroke="#e0a800" stroke-width="2"/>'+
+  /* פנים */ '<circle cx="50" cy="20" r="5" fill="#333"/><circle cx="70" cy="20" r="5" fill="#333"/><circle cx="52" cy="18" r="1.8" fill="#fff"/><circle cx="72" cy="18" r="1.8" fill="#fff"/><path d="M44 14 l-4 -3 M76 14 l4 -3" stroke="#333" stroke-width="2"/>'+
+  '<circle cx="42" cy="30" r="5" fill="#ffb3cf"/><circle cx="78" cy="30" r="5" fill="#ffb3cf"/><circle cx="55" cy="40" r="2" fill="#d98cb0"/><circle cx="65" cy="40" r="2" fill="#d98cb0"/><path d="M54 45 Q60 50 66 45" stroke="#d98cb0" stroke-width="2" fill="none" stroke-linecap="round"/>')};
+if(ANIMAL_INFO['🦄'])ANIMAL_INFO['🦄F']=ANIMAL_INFO['🦄'];
+(function(){var _drop=dropObj;dropObj=function(o,el,p){
+  if(o.k==='it'&&(o.t==='🦄'||o.t==='🦄F')){
+    if(CUR_PLACE==='castle'&&inR(p,rect(420,290,160,220),10)){
+      o.t='🦄F';o.s=120;el.querySelector('.an').innerHTML=emo(o.t,o.s);snap(o,el,500,372);el.style.zIndex=600;
+      sfx.sparkle();for(var i=0;i<6;i++)fx(440+Math.random()*120,300+Math.random()*80,rnd(['✨','👑','💖']),32);say('חַד הַקֶּרֶן יוֹשֵׁב עַל כֵּס הַמַּלְכוּת!');wsave();return}
+    if(o.t==='🦄F'){o.t='🦄';o.s=70;el.querySelector('.an').innerHTML=emo(o.t,o.s)}
+  }
+  return _drop(o,el,p)}})();
+</script>
+
+<script>
+/* ===== ממלכת העננים: עפים מארץ הפיות עם כנפיים ===== */
+Object.assign(ANIMAL_INFO,{
+  '🦅':['נֶשֶׁר','pip','🐟'],'🐦':['צִפּוֹר','pip','🫐'],'🦜':['תֻּכִּי','pip','🍎'],'🕊️':['יוֹנָה','pip','🍞'],'🦢':['בַּרְבּוּר','pip','🍞'],
+  '🐝':['דְּבוֹרָה','sparkle','🌸'],'🐞':['פָּרַת מֹשֶׁה רַבֵּנוּ','sparkle','🌸'],'🦄W':['חַד קֶרֶן מְעוֹפֵף','neigh','🍎'],'🐳S':['לִוְיָתָן מְעוֹפֵף','bubble','🫐'],'🐱W':['חֲתוּלָה עִם כְּנָפַיִם','giggle','🐟']});
+function wingsSVG(cx,cy,sc){return '<g transform="translate('+cx+' '+cy+') scale('+sc+')"><path d="M0 0 Q-30 -40 -60 -30 Q-40 -20 -50 -6 Q-30 -12 -36 4 Q-16 -4 0 0Z" fill="#fff" stroke="#c9d8ff" stroke-width="3"/><path d="M0 0 Q30 -40 60 -30 Q40 -20 50 -6 Q30 -12 36 4 Q16 -4 0 0Z" fill="#fff" stroke="#c9d8ff" stroke-width="3" opacity=".9"/></g>'}
+ASVG['🦄W']=function(s){var base=ASVG['🦄'](s);return base.replace(/(<svg[^>]*>)/,'$1'+wingsSVG(60,46,.9))};
+ASVG['🐳S']=function(s){return asv(s,wingsSVG(62,40,.8)+'<ellipse cx="60" cy="60" rx="48" ry="30" fill="#6fb8ff"/><ellipse cx="60" cy="72" rx="36" ry="16" fill="#d6ecff"/><path d="M104 56 L120 40 L118 66Z" fill="#6fb8ff"/><circle cx="34" cy="54" r="5" fill="#223"/><circle cx="35" cy="52" r="1.8" fill="#fff"/><path d="M24 66 Q34 72 44 66" stroke="#223" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="28" cy="62" r="5" fill="#ffb3cf"/><path d="M56 30 q-6 -14 0 -22 M60 30 q6 -16 14 -18" stroke="#9fd8ff" stroke-width="4" fill="none" stroke-linecap="round"/>')};
+ASVG['🐱W']=function(s){return asv(s,wingsSVG(60,44,.75)+'<ellipse cx="60" cy="70" rx="26" ry="20" fill="#ffb347"/><circle cx="60" cy="42" r="22" fill="#ffb347"/><path d="M42 28 L40 8 L54 22Z M78 28 L80 8 L66 22Z" fill="#ffb347"/><path d="M44 24 L43 14 L50 21Z M76 24 L77 14 L70 21Z" fill="#ffc2d6"/><circle cx="52" cy="40" r="4" fill="#333"/><circle cx="68" cy="40" r="4" fill="#333"/><path d="M57 48 L60 51 L63 48Z" fill="#ff7b9c"/><path d="M60 51 Q55 56 51 53 M60 51 Q65 56 69 53" stroke="#333" stroke-width="2" fill="none"/><path d="M84 76 Q104 70 98 50" stroke="#ffb347" stroke-width="7" fill="none" stroke-linecap="round"/><g stroke="#ff9f1a" stroke-width="3"><path d="M50 62 v8 M60 60 v10 M70 62 v8"/></g>')};
+
+/* כניסה: שער עננים בראש ארץ הפיות — רק למי שיש כנפיים */
+(function(){var _bg=PL.fairy.bg;PL.fairy.bg=function(id){_bg(id);
+  var gate=layer('left:390px;top:6px;width:220px;height:110px;z-index:30;cursor:pointer','<svg viewBox="0 0 220 110" width="220" height="110" style="overflow:visible"><g fill="#fff"><circle cx="50" cy="66" r="34"/><circle cx="100" cy="46" r="44"/><circle cx="160" cy="62" r="36"/><rect x="40" y="62" width="140" height="38" rx="19"/></g><path d="M70 92 Q110 20 150 92" stroke="#ffd23f" stroke-width="6" fill="none" stroke-dasharray="6 8"/><text x="110" y="80" font-size="34" text-anchor="middle">🪽</text></svg>');
+  gate.style.filter='drop-shadow(0 0 14px #fff6b0)';
+  var arrow=layer('left:470px;top:118px;width:60px;height:60px;font-size:48px;text-align:center;z-index:31;pointer-events:none;animation:bounce 1s infinite;display:none','⬆️');
+  var iv=setInterval(function(){var w=false;for(var k in ELS){var e=ELS[k];if(e.isConnected&&e._o&&e._o.k==='p'&&e._o.wings)w=true}arrow.style.display=w?'block':'none'},500);timers.push(iv);
+  gate.addEventListener('click',function(){ac();sfx.sparkle();anim(gate,'jump');say('זֶה הַשַּׁעַר לְמַמְלֶכֶת הָעֲנָנִים! שָׂמִים שַׁרְבִיט עַל מִישֶׁהוּ כְּדֵי שֶׁיִּהְיוּ לוֹ כְּנָפַיִם, וְגוֹרְרִים אוֹתוֹ לְמַעְלָה לָעֲנָנִים')});
+}})();
+PL.fairy.tip=PL.fairy.tip+' וּמִי שֶׁיֵּשׁ לוֹ כְּנָפַיִם יָכוֹל לָעוּף לְמַעְלָה, לַעֲנָנִים!';
+(function(){var _drop=dropObj;dropObj=function(o,el,p){
+  if(CUR_PLACE==='fairy'&&o.k==='p'&&p.y<150&&p.x>360&&p.x<640){
+    if(o.wings){clearState(o);o.place='sky';o.x=500;o.y=Math.round(footY(o,470));wsave();tone(500,.6,{type:'sine',to:1200,v:.15});sfx.whoosh();for(var i=0;i<8;i++)fx(420+Math.random()*160,40+Math.random()*80,rnd(['✨','☁️','🪽']),34);setTimeout(function(){go('pl_sky')},350);return}
+    backTo(o,el);sfx.boing();say('אֵין כְּנָפַיִם! קֹדֶם שָׂמִים עָלָיו אֶת שַׁרְבִיט הַקְּסָמִים');return}
+  return _drop(o,el,p)}})();
+
+/* ---- ממלכת העננים ---- */
+function cloudSVG(w,h,col){return '<svg viewBox="0 0 200 100" width="'+w+'" height="'+h+'" preserveAspectRatio="none" style="overflow:visible"><g fill="'+(col||'#fff')+'"><circle cx="45" cy="60" r="34"/><circle cx="95" cy="42" r="42"/><circle cx="150" cy="58" r="36"/><rect x="30" y="56" width="140" height="40" rx="20"/></g></svg>'}
+var SKYCLOUDS=[[90,350,230,110],[400,420,230,110],[720,330,240,110],[250,170,200,90],[620,150,200,90]];
+defPlace('sky',{music:'fairy',tip:'מַמְלֶכֶת הָעֲנָנִים! יֵשׁ כָּאן יְצוּרִים מְעוֹפְפִים — אֲמִתִּיִּים וְדִמְיוֹנִיִּים. אֶפְשָׁר לְהוֹשִׁיב דְּמוּת עַל עָנָן, לְהַחְלִיק בַּקֶּשֶׁת, לָגַעַת בָּעָנָן הָאָפֹר כְּדֵי שֶׁיֵּרֵד גֶּשֶׁם, וְלֶאֱסֹף כּוֹכָבִים.',
+  items:[['🦄W',560,250,110],['🐉',840,180,110],['🧚',300,110,60],['🦅',150,120,64],['🦜',700,90,54],['🕊️',460,90,50],['🦢',860,300,62],['🦋',220,250,44],['🐝',640,270,40],['🐳S',360,260,120],['🐱W',780,240,80],['🐦',90,240,46]],
+  doors:[{x:15,y:420,w:90,h:120,to:'fairy',sx:500,sy:500,look:'down'}],
+  bg:function(id){
+    layer('background:linear-gradient(#8fd3ff,#cdeeff 45%,#ffe6f6 80%,#fff3d6)');
+    layer('left:840px;top:20px;width:110px;height:110px;border-radius:50%;background:radial-gradient(#fff8b0,#ffd23f);box-shadow:0 0 50px #ffe680;pointer-events:none');
+    layer('left:140px;top:120px;width:720px;height:380px;pointer-events:none;opacity:.5','<svg viewBox="0 0 720 380" width="720" height="380"><g fill="none" stroke-width="16">'+['#ff3b3b','#ff9f1a','#ffe02e','#3ad35a','#2ec5ff','#7a5cff'].map(function(c,i){return '<path d="M'+(20+i*16)+' 380 A'+(340-i*16)+' '+(340-i*16)+' 0 0 1 '+(700-i*16)+' 380" stroke="'+c+'"/>'}).join('')+'</g></svg>');
+    /* טירה בעננים ברקע */
+    layer('left:430px;top:30px;width:140px;height:120px;pointer-events:none;opacity:.85','<svg viewBox="0 0 140 120" width="140" height="120"><rect x="20" y="40" width="100" height="70" fill="#fdf0ff"/><rect x="10" y="20" width="26" height="90" fill="#f5e0ff"/><rect x="104" y="20" width="26" height="90" fill="#f5e0ff"/><path d="M8 22 L23 0 L38 22Z M102 22 L117 0 L132 22Z" fill="#ff8fd0"/><path d="M55 110 V80 Q70 64 85 80 V110Z" fill="#c9a7ff"/><text x="70" y="64" font-size="20" text-anchor="middle">⭐</text></svg>');
+    SKYCLOUDS.forEach(function(c,i){var l=layer('left:'+c[0]+'px;top:'+c[1]+'px;width:'+c[2]+'px;height:'+c[3]+'px;z-index:'+(c[1]+10)+';pointer-events:none;animation:bobs '+(5+i)+'s ease-in-out infinite',cloudSVG(c[2],c[3]))});
+    PL.sky.features=SKYCLOUDS.map(function(c){var top=c[1]+c[3]*.35;return {r:rect(c[0]+10,c[1]-60,c[2]-20,c[3]+40),accept:isPD,drop:function(o,el){o.ride=true;snap(o,el,Math.round(clamp(o.x,c[0]+50,c[0]+c[2]-50)),o.k==='p'?Math.round(footY(o,top+20)):top-10);el.style.zIndex=c[1]+30;sfx.boing();if(once('cloudsay',6000))say(rnd(['עָנָן רַךְ כְּמוֹ כָּרִית!','מְרַחֲפִים עַל עָנָן!']))}}});
+    /* מגלשת קשת: גוררים דמות לראש הקשת והיא מחליקה */
+    var slide=layer('left:250px;top:20px;width:110px;height:70px;z-index:40;cursor:pointer;font-size:46px;text-align:center','🌈');
+    PL.sky.features.push({r:rect(240,0,140,120),accept:isPD,drop:function(o,el){var t0=performance.now(),x0=o.x,y0=o.y;sfx.whoosh();tone(900,1.4,{type:'sine',to:300,v:.12});
+      (function step(){var t=Math.min(1,(performance.now()-t0)/1400),x=300+t*260,y=90+Math.sin(t*Math.PI)*-40+t*300;el.style.left=x+'px';el.style.top=y+'px';fx(x,y+40,rnd(['🌈','✨']),24);
+        if(t<1)requestAnimationFrame(step);else{o.x=Math.round(x);o.y=Math.round(y);el.style.zIndex=o.y+100;wsave();sfx.chime();say('ווּוִּי! מַחְלִיקִים בַּקֶּשֶׁת!')}})()}});
+    /* ענן אפור: גשם וקשת קטנה */
+    var rain=layer('left:880px;top:420px;width:100px;height:60px;z-index:420;cursor:pointer',cloudSVG(100,60,'#b8c2d6'));
+    rain.addEventListener('click',function(){ac();noise(1.2,{f:2500,v:.08,type:'highpass'});anim(rain,'shake');for(var i=0;i<12;i++)(function(i){setTimeout(function(){fx(890+Math.random()*80,500+Math.random()*30,'💧',22)},i*70)})(i);setTimeout(function(){fx(930,430,'🌈',60);sfx.sparkle()},1000)});
+    /* כוכבים לאיסוף */
+    var cnt=WORLD.skyStars||0,sc=layer('left:720px;top:30px;width:100px;height:50px;border-radius:25px;background:#fff;font:bold 26px system-ui;text-align:center;line-height:50px;z-index:60;pointer-events:none','⭐'+cnt);
+    every(function(){if(sceneEl.querySelectorAll('.skystar').length>=3)return;var st=layer('left:'+(120+Math.random()*700)+'px;top:'+(60+Math.random()*260)+'px;width:60px;height:60px;font-size:44px;text-align:center;z-index:70;cursor:pointer;animation:bobs 2s ease-in-out infinite','⭐');st.classList.add('skystar');
+      st.addEventListener('pointerdown',function(e){e.stopPropagation();ac();var r=st.getBoundingClientRect();tone(1200,.15,{type:'sine',v:.15});tone(1600,.2,{type:'sine',v:.1,delay:.1});st.style.transition='transform .3s,opacity .3s';st.style.transform='scale(1.8)';st.style.opacity=0;setTimeout(function(){st.remove()},300);cnt++;WORLD.skyStars=cnt;wsave();sc.textContent='⭐'+cnt;if(cnt%10===0){sfx.sparkle();say('אָסַפְתְּ כְּבָר '+(cnt<=20?HEB_NUM[cnt]:cnt)+' כּוֹכָבִים!')}})},2400);
+    wander(id,[90,910,70,330],110,true);
+  },
+  tray:['🍎','🫐','🌸','🍞','🐟','🪄','🍭']});
+THEMES.sky=THEMES.fairy;
+</script>
+
+<script>
+/* ===== שקיות קניות חומות: לוקחים הביתה ומסדרים במקרר ===== */
+function bagItems(t){return t.split('|').slice(1)}
+(function(){var _e=emo;emo=function(t,size){if(typeof t==='string'&&t.indexOf('BAG|')===0){var it=bagItems(t);
+  var peek=it.slice(0,3).map(function(x,i){return '<div style="position:absolute;left:'+(18+i*24)+'%;top:-18%;width:40%;font-size:'+Math.round(size*.42)+'px;line-height:1;transform:rotate('+(i*12-12)+'deg)">'+_e(x,Math.round(size*.42))+'</div>'}).join('');
+  return '<span class="emo" style="font-size:'+size+'px;line-height:0"><span class="flip" style="display:inline-block;position:relative;width:'+Math.round(size*1.1)+'px;height:'+Math.round(size*1.1)+'px">'+peek+
+    '<svg viewBox="0 0 100 100" width="'+Math.round(size*1.1)+'" height="'+Math.round(size*1.1)+'" style="position:absolute;left:0;top:0;overflow:visible"><path d="M14 30 H86 L92 98 H8 Z" fill="#c8915a" stroke="#9a6a3a" stroke-width="3"/><path d="M14 30 L20 22 H80 L86 30" fill="#b07a46" stroke="#9a6a3a" stroke-width="3"/><path d="M34 30 Q34 12 50 12 Q66 12 66 30" stroke="#9a6a3a" stroke-width="4" fill="none"/><path d="M14 30 L20 40 L26 30 L32 40 L38 30 L44 40 L50 30 L56 40 L62 30 L68 40 L74 30 L80 40 L86 30" fill="#b07a46"/><text x="50" y="76" font-size="22" text-anchor="middle">🛒</text></svg></span></span>'}
+  return _e(t,size)}})();
+var FROZEN={'🍦':1,'🍨':1,'🍧':1,'🧊':1,'🍕':1};
+/* מקרר: מקבל שקיות ומצרכים, ומוציא קודם את מה שסידרו בו */
+(function(){var _bg=PL.h_kitchen.bg;PL.h_kitchen.bg=function(id){_bg(id);
+  if(!WORLD.fridge)WORLD.fridge=[];if(!WORLD.freezer)WORLD.freezer=[];
+  var fr=[].slice.call(sceneEl.querySelectorAll('.layer')).filter(function(l){return l.style.left==='840px'&&l.style.top==='120px'})[0];
+  var shelf=layer('left:852px;top:248px;width:116px;height:150px;z-index:41;pointer-events:none;display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px;padding:4px;box-sizing:border-box');
+  var fshelf=layer('left:900px;top:150px;width:70px;height:70px;z-index:42;pointer-events:none;display:flex;flex-wrap:wrap;gap:1px');
+  function draw(){shelf.innerHTML=WORLD.fridge.slice(-12).map(function(t){return '<span style="font-size:24px;line-height:1">'+t+'</span>'}).join('');
+    fshelf.innerHTML=WORLD.freezer.slice(-4).map(function(t){return '<span style="font-size:20px;line-height:1">'+t+'</span>'}).join('')}
+  draw();
+  if(fr){var nf=fr.cloneNode(true);fr.parentNode.replaceChild(nf,fr);
+    nf.addEventListener('click',function(){ac();sfx.pop();anim(nf,'wiggle');var t=WORLD.fridge.length?WORLD.fridge.pop():rnd(['🧀','🥛','🍓','🥕','🍉','🍇','🥚','🍰','🧃','🍎']);wsave();draw();
+      var o=newObj({k:'it',t:t,x:770,y:380,s:54,place:id});anim(renderObj(o),'bounce')})}
+  /* המקפיא נותן קודם את מה שסודר בו */
+  var fz=[].slice.call(sceneEl.querySelectorAll('.layer')).filter(function(l){return l.style.left==='844px'&&l.style.top==='124px'})[0];
+  if(fz){var nz=fz.cloneNode(true);fz.parentNode.replaceChild(nz,fz);
+    nz.addEventListener('click',function(e){e.stopPropagation();ac();anim(nz,'shake');noise(.4,{f:4000,v:.06,type:'highpass'});var t=WORLD.freezer.length?WORLD.freezer.pop():rnd(['🧊','🧊','🍦','🍨','🍧']);wsave();draw();
+      var o=newObj({k:'it',t:t,x:820+Math.round(Math.random()*120),y:450,s:54,place:id});anim(renderObj(o),'bounce');for(var q=0;q<3;q++)fx(860+Math.random()*100,170,'❄️',28)})}
+  function store(list){list.forEach(function(t,i){(FROZEN[t]?WORLD.freezer:WORLD.fridge).push(t);later(function(){fx(910,FROZEN[t]?170:300,t,40)},i*180)});
+    if(WORLD.fridge.length>24)WORLD.fridge.splice(0,WORLD.fridge.length-24);if(WORLD.freezer.length>12)WORLD.freezer.splice(0,WORLD.freezer.length-12);wsave();later(draw,list.length*180)}
+  PL.h_kitchen.features=(PL.h_kitchen.features||[]).concat([{r:rect(830,110,160,310),accept:function(o){return o.k==='it'&&(o.t.indexOf('BAG|')===0||isFood(o.t))&&o.t.indexOf('SOUP#')!==0},drop:function(o,el){
+    var list=o.t.indexOf('BAG|')===0?bagItems(o.t):[o.t];delete WORLD.objs[o.id];el.remove();delete ELS[o.id];
+    tone(300,.25,{type:'triangle',to:420,v:.1});sfx.pop();store(list);
+    say(list.length>1?rnd(['מְסַדְּרִים אֶת הַקְּנִיּוֹת בַּמְּקָרֵר!','אֵיזֶה סֵדֶר בַּמְּקָרֵר!']):'שַׂמְנוּ בַּמְּקָרֵר')}}]);
+}})();
+/* שקית שלא במטבח: נגיעה מראה מה יש בה */
+(function(){var _tap=tapObj;tapObj=function(o,el,p){if(o.k==='it'&&o.t.indexOf('BAG|')===0){anim(el,'wiggle');sfx.pop();bagItems(o.t).forEach(function(t,i){later(function(){fx(p.x-40+i*28,p.y-60,t,34)},i*120)});if(once('bagsay',8000))say('הַקְּנִיּוֹת בַּשַּׂקִּית! לוֹקְחִים אוֹתָהּ הַבַּיְתָה, לַמְּקָרֵר בַּמִּטְבָּח');return}return _tap(o,el,p)}})();
+PL.sm_store.tip='סוּפֶּרְמַרְקֶט! לוֹקְחִים דְּבָרִים מֵהַמַּדָּפִים לָעֲגָלָה, מַעֲבִירִים בַּקֻּפָּה, וְנוֹגְעִים בַּמָּסָךְ שֶׁל הַקֻּפָּה כְּדֵי לְשַׁלֵּם. הַקְּנִיּוֹת יוֹצְאוֹת בְּשַׂקִּיּוֹת, וְאֶפְשָׁר לָקַחַת אוֹתָן הַבַּיְתָה וּלְסַדֵּר בַּמְּקָרֵר.';
 </script>
 
 <script>
